@@ -1,0 +1,19 @@
+                                                   The Jenner System                06:29 Monday, December 7, 2026     1
+
+                                                                                                 X_
+                                  bene_                      pm_    no2_    o3max8h_    ses_    bmi_
+                    Obs    sex      id     year    month     1yr     1yr      warm       zip    mean
+
+                     1      M       1      2000      1      12.1    15.2      40.1       0.5    27.1
+                     2      F       2      2000      1       9.8      .       38.2      -0.2      .
+                     3      F       4      2002      4       7.7    12.5        .        0.3    25.0
+
+                                                   The Jenner System                06:29 Monday, December 7, 2026     2
+
+                                                                                                 X_
+                                  bene_                      pm_    no2_    o3max8h_    ses_    bmi_
+                    Obs    sex      id     year    month     1yr     1yr      warm       zip    mean
+
+                     1      M       1      2000      1      12.1    15.2      40.1       0.5    27.1
+                     2      F       2      2001      1       9.9    11.0      39.0      -0.2    24.3
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_cms_icd_rc",
+  "source_file": "code/data-processors/cms-icd-rc.sas",
+  "source_blob_sha": "8bd1ed8b06e607d11c3836f0132e49accbc1749d",
+  "source_commit": "5432df813b6ae7a9a235b63a63b3470572da41e0",
+  "notes": "Their script's logic is unchanged; cluster libname paths point at '.' and a small mock input table is built from datalines."
+}

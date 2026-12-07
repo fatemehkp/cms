@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-07T06:29:10.891301Z",
+  "_captured_run_id": "r_f71dba2f66054060be8876fc89603473",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set RAW.ENROLLEE65_NDI_0008 has 6 observations and 18 variables.",
+    "NOTE: The data set RAW.ENROLLEE65_DEAD_NDI_0008_ICD has 4 observations and 18 variables.",
+    "NOTE: The data set RAW.ENROLLEE65_DEAD_NDI_0008_ICD has 4 observations and 19 variables.",
+    "NOTE: The data set WORK.CMS has 4 observations and 18 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

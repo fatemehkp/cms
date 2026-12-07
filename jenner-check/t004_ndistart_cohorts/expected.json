@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-07T06:29:12.713408Z",
+  "_captured_run_id": "r_46f2784c90a242ad8901bd8b5a1a0985",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set CMS.ENROLLEE65_NDI_0008_CLEAN has 8 observations and 9 variables.",
+    "NOTE: The data set WORK.MASTER0 has 5 observations and 9 variables.",
+    "NOTE: The data set PRCS1.ENROLLEE_PM_START has 3 observations and 9 variables.",
+    "NOTE: The data set WORK.MASTER0 has 4 observations and 9 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

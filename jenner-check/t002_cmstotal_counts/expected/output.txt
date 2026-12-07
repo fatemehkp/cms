@@ -1,0 +1,17 @@
+                                              Total CMS enrollee 2000-2008          06:29 Monday, December 7, 2026     1
+
+num_enrollee
+------------
+           6
+                                       Total zipcodes with CMS enrollee 2000-2008                                      2
+                                                                                    06:29 Monday, December 7, 2026
+
+num_zipcode
+-----------
+          3
+                                     Total unidentified sex CMS enrollee 2000-2008                                     3
+                                                                                    06:29 Monday, December 7, 2026
+
+num_zipcode
+-----------
+          2

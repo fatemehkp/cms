@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_cmstotal_counts",
+  "source_file": "code/data-processors/cmstotal.sas",
+  "source_blob_sha": "91c2d2dcfd55e0bb2eba680f76860e3a168db12b",
+  "source_commit": "5432df813b6ae7a9a235b63a63b3470572da41e0",
+  "notes": "Their script's logic is unchanged; cluster libname paths point at '.' and a small mock input table is built from datalines."
+}

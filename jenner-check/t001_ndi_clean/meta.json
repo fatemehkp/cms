@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_ndi_clean",
+  "source_file": "code/data-processors/ndi.sas",
+  "source_blob_sha": "aff422dfb84e6d873c8ca23fda0412320b0efa4f",
+  "source_commit": "5432df813b6ae7a9a235b63a63b3470572da41e0",
+  "notes": "Their script's logic is unchanged; cluster libname paths point at '.' and a small mock input table is built from datalines."
+}
