@@ -1,0 +1,391 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock input tables standing in for the cluster-only libraries */
+5          libname raw '.';
+NOTE: Library RAW assigned path=..
+6          libname prcs '.';
+NOTE: Library PRCS assigned path=..
+7          libname spt '.';
+NOTE: Library SPT assigned path=..
+8          libname air '.';
+NOTE: Library AIR assigned path=..
+9
+10         data raw.enrollee65_ndi_0008;
+11         	length icd_code record_cond_1-record_cond_4 $ 7;
+12         	input bene_id zip_code bene_enrollmt_ref_yr month enrollee_age bene_sex_ident_cd bene_race_cd bene_death_dt : yymmdd10. icd_code $ record_cond_1 $ record_cond_2 $ record_cond_3 $ record_cond_4 $;
+13         	format bene_death_dt yymmdd10.;
+14         	datalines;
+25         ;
+26         run;
+NOTE: DATA RAW.ENROLLEE65_NDI_0008
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set RAW.ENROLLEE65_NDI_0008 has 10 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+27
+28         data spt.ses_zipcd;
+29         	input zip_code year ses;
+30         	datalines;
+37         ;
+38         run;
+NOTE: DATA SPT.SES_ZIPCD
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set SPT.SES_ZIPCD has 6 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+39
+40         data air.pm_zipcd;
+41         	input zip_code year month pm_1yr;
+42         	datalines;
+47         ;
+48         run;
+NOTE: DATA AIR.PM_ZIPCD
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set AIR.PM_ZIPCD has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49
+50         data spt.urbanicity_zipcd;
+51         	input zip_code urban $;
+52         	datalines;
+56         ;
+57         run;
+NOTE: DATA SPT.URBANICITY_ZIPCD
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set SPT.URBANICITY_ZIPCD has 3 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+58
+59         /* ---- from code/data-processors/ndi.sas ---- */
+60         ods html close;
+61         ods listing;
+62
+63         data prcs.enrollee65_ndi_0008_clean;
+64         	format year BEST12.; length sex $1 race $2;
+65         	set raw.enrollee65_ndi_0008;
+66         	YEAR=BENE_ENROLLMT_REF_YR;
+67
+68         	if bene_sex_ident_cd = 1 then sex ='M';
+69         		else if bene_sex_ident_cd = 2 then sex ='F';
+70         			else sex='U';
+71
+72         	if bene_race_cd = 1 then race ='W';
+73         		else if bene_race_cd = 2 then race ='B';
+74         			else if bene_race_cd = 4 then race ='A';
+75         				else if bene_race_cd = 5 then race ='H';
+76         					else if bene_race_cd = 6 then race ='N';
+77         						else race='O';
+78
+79         * ICD_CODE;
+80         * All Cause & Accidental;
+81         	if bene_death_dt ne . and month(bene_death_dt)=month then allcuz = 1;
+82         		else allcuz = 0;
+83
+84         	if substr(ICD_CODE,1,1) in ('U','V','W','X','Y','Z') then acc = 1;
+85         		else acc = 0;
+86
+87         	nacc = allcuz - acc;
+88
+89         * CVD;
+90         	if substr(ICD_CODE,1,1) in ('I') then cvd = 1;
+91         		else cvd = 0;
+92
+93         	if substr(ICD_CODE,1,3) in ('I20','I21','I22','I23','I24','I25') then ihd = 1;
+94         		else ihd = 0;
+95
+96         	if substr(ICD_CODE,1,3) in ('I50') then chf = 1;
+97         		else chf = 0;
+98
+99         	if substr(ICD_CODE,1,2) in ('I6') then cbv = 1;
+100        		else cbv = 0;
+101
+102        * Respiratory;
+103        	if substr(ICD_CODE,1,1) in ('J') then resp = 1;
+104        		else resp = 0;
+105
+106        	if substr(ICD_CODE,1,3) in ('J40','J41','J42','J43','J44') then copd = 1;
+107        		else copd = 0;
+108
+109        	if substr(ICD_CODE,1,3) in ('J12','J13','J14','J15','J16','J17','J18') then pneu = 1;
+110        		else pneu = 0;
+111
+112        	if substr(ICD_CODE,1,3) in ('J00','J01','J02','J03','J04','J05','J06') then uri = 1;
+113        		else uri = 0;
+114
+115        	if substr(ICD_CODE,1,3) in ('J09','J10','J11','J12','J13','J14','J15','J16','J17','J18','J20','J21','J22') then lri = 1;
+116        		else lri = 0;
+117
+118        	if substr(ICD_CODE,1,3) in ('J80') then ards = 1;
+119        		else ards = 0;
+120
+121        * Cancer;
+122        	if substr(ICD_CODE,1,1) in ('C','D') then canc = 1;
+123        		else canc = 0;
+124
+125        	if substr(ICD_CODE,1,3) in ('C34') then lungc = 1;
+126        		else lungc = 0;
+127
+128        * Sepsis;
+129        	if substr(ICD_CODE,1,3) in ('A40','A41') then seps = 1;
+130        		else seps = 0;
+131
+132        * Dementia;
+133        	if substr(ICD_CODE,1,3) in ('F01') then VaD = 1;
+134        		else VaD = 0;
+135
+136        	if substr(ICD_CODE,1,3) in ('F03') then UsD = 1;
+137        		else UsD = 0;
+138
+139        	if substr(ICD_CODE,1,3) in ('F01', 'F02', 'F03') then demn = 1;
+140        		else demn = 0;
+141
+142        * Nervous System;
+143        	if substr(ICD_CODE,1,3) in ('G20') then PD = 1;
+144        		else PD = 0;
+145
+146        	if substr(ICD_CODE,1,3) in ('G30') then AD = 1;
+147        		else AD = 0;
+148
+149        	if substr(ICD_CODE,1,3) in ('G31') then NeD = 1;
+150        		else NeD = 0;
+151
+152        	if substr(ICD_CODE,1,3) in ('G35') then MS = 1;
+153        		else MS = 0;
+154
+155        * Diabetes;
+156        	if substr(ICD_CODE,1,3) in ('E10') then diabt1 = 1;
+157        		else diabt1 = 0;
+158
+159        	if substr(ICD_CODE,1,3) in ('E11') then diabt2 = 1;
+160        		else diabt2 = 0;
+161
+162        * Kidney;
+163        	if substr(ICD_CODE,1,3) in ('N18','N19') then kidn = 1;
+164        		else kidn = 0;
+165
+166        * 1 - 4 Underlying Cause of Death;
+167        * CVD;
+168        	if substr(RECORD_COND_1,1,1) in ('I') or
+169        	   substr(RECORD_COND_2,1,1) in ('I') or
+170        	   substr(RECORD_COND_3,1,1) in ('I') or
+171        	   substr(RECORD_COND_4,1,1) in ('I') then cvd_rc = 1;
+172        	else cvd_rc = 0;
+173
+174        	if substr(RECORD_COND_1,1,3) in ('I20','I21','I22','I23','I24','I25') or
+175        	   substr(RECORD_COND_2,1,3) in ('I20','I21','I22','I23','I24','I25') or
+176        	   substr(RECORD_COND_3,1,3) in ('I20','I21','I22','I23','I24','I25') or
+177        	   substr(RECORD_COND_4,1,3) in ('I20','I21','I22','I23','I24','I25') then ihd_rc = 1;
+178        	else ihd_rc = 0;
+179
+180        	if substr(RECORD_COND_1,1,3) in ('I50') or
+181        	   substr(RECORD_COND_2,1,3) in ('I50') or
+182        	   substr(RECORD_COND_3,1,3) in ('I50') or
+183        	   substr(RECORD_COND_4,1,3) in ('I50') then chf_rc = 1;
+184        	else chf_rc = 0;
+185
+186        	if substr(RECORD_COND_1,1,2) in ('I6') or
+187        	   substr(RECORD_COND_2,1,2) in ('I6') or
+188        	   substr(RECORD_COND_3,1,2) in ('I6') or
+189        	   substr(RECORD_COND_4,1,2) in ('I6') then cbv_rc = 1;
+190        	else cbv_rc = 0;
+191
+192        * Respiratory;
+193        	if substr(RECORD_COND_1,1,1) in ('J') or
+194        	   substr(RECORD_COND_2,1,1) in ('J') or
+195        	   substr(RECORD_COND_3,1,1) in ('J') or
+196        	   substr(RECORD_COND_4,1,1) in ('J') then resp_rc = 1;
+197        	else resp_rc = 0;
+198
+199        	if substr(RECORD_COND_1,1,3) in ('J40','J41','J42','J43','J44') or
+200        	   substr(RECORD_COND_2,1,3) in ('J40','J41','J42','J43','J44') or
+201        	   substr(RECORD_COND_3,1,3) in ('J40','J41','J42','J43','J44') or
+202        	   substr(RECORD_COND_4,1,3) in ('J40','J41','J42','J43','J44') then copd_rc = 1;
+203        	else copd_rc = 0;
+204
+205        	if substr(RECORD_COND_1,1,3) in ('J12','J13','J14','J15','J16','J17','J18') or
+206        	   substr(RECORD_COND_2,1,3) in ('J12','J13','J14','J15','J16','J17','J18') or
+207        	   substr(RECORD_COND_3,1,3) in ('J12','J13','J14','J15','J16','J17','J18') or
+208        	   substr(RECORD_COND_4,1,3) in ('J12','J13','J14','J15','J16','J17','J18') then pneu_rc = 1;
+209        	else pneu_rc = 0;
+210
+211
+212        	if substr(RECORD_COND_1,1,3) in ('J00','J01','J02','J03','J04','J05','J06') or
+213        	   substr(RECORD_COND_2,1,3) in ('J00','J01','J02','J03','J04','J05','J06') or
+214        	   substr(RECORD_COND_3,1,3) in ('J00','J01','J02','J03','J04','J05','J06') or
+215        	   substr(RECORD_COND_4,1,3) in ('J00','J01','J02','J03','J04','J05','J06') then uri_rc = 1;
+216        	else uri_rc = 0;
+217
+218        	if substr(RECORD_COND_1,1,3) in ('J09','J10','J11','J12','J13','J14','J15','J16','J17','J18','J20','J21','J22') or
+219        	   substr(RECORD_COND_2,1,3) in ('J09','J10','J11','J12','J13','J14','J15','J16','J17','J18','J20','J21','J22') or
+220        	   substr(RECORD_COND_3,1,3) in ('J09','J10','J11','J12','J13','J14','J15','J16','J17','J18','J20','J21','J22') or
+221        	   substr(RECORD_COND_4,1,3) in ('J09','J10','J11','J12','J13','J14','J15','J16','J17','J18','J20','J21','J22') then lri_rc = 1;
+222        	else lri_rc = 0;
+223
+224        	if substr(RECORD_COND_1,1,3) in ('J80') or
+225        	   substr(RECORD_COND_2,1,3) in ('J80') or
+226        	   substr(RECORD_COND_3,1,3) in ('J80') or
+227        	   substr(RECORD_COND_4,1,3) in ('J80') then ards_rc = 1;
+228        	else ards_rc = 0;
+229
+230        * Sepsis;
+231        	if substr(RECORD_COND_1,1,3) in ('A40','A41') or
+232        	   substr(RECORD_COND_2,1,3) in ('A40','A41') or
+233        	   substr(RECORD_COND_3,1,3) in ('A40','A41') or
+234        	   substr(RECORD_COND_4,1,3) in ('A40','A41') then seps_rc = 1;
+235        	else seps_rc = 0;
+236
+237        * Dementia;
+238        	if substr(RECORD_COND_1,1,3) in ('F01') or
+239        	   substr(RECORD_COND_2,1,3) in ('F01') or
+240        	   substr(RECORD_COND_3,1,3) in ('F01') or
+241        	   substr(RECORD_COND_4,1,3) in ('F01') then VaD_rc = 1;
+242        	else VaD_rc = 0;
+243
+244        	if substr(RECORD_COND_1,1,3) in ('F03') or
+245        	   substr(RECORD_COND_2,1,3) in ('F03') or
+246        	   substr(RECORD_COND_3,1,3) in ('F03') or
+247        	   substr(RECORD_COND_4,1,3) in ('F03') then UsD_rc = 1;
+248        	else UsD_rc = 0;
+249
+250        	if substr(RECORD_COND_1,1,3) in ('F01', 'F02', 'F03') or
+251        	   substr(RECORD_COND_2,1,3) in ('F01', 'F02', 'F03') or
+252        	   substr(RECORD_COND_3,1,3) in ('F01', 'F02', 'F03') or
+253        	   substr(RECORD_COND_4,1,3) in ('F01', 'F02', 'F03') then demn_rc = 1;
+254        	else demn_rc = 0;
+255
+256        * Nervous System;
+257        	if substr(RECORD_COND_1,1,3) in ('G20') or
+258        	   substr(RECORD_COND_2,1,3) in ('G20') or
+259        	   substr(RECORD_COND_3,1,3) in ('G20') or
+260        	   substr(RECORD_COND_4,1,3) in ('G20') then PD_rc = 1;
+261        	else PD_rc = 0;
+262
+263        	if substr(RECORD_COND_1,1,3) in ('G30') or
+264        	   substr(RECORD_COND_2,1,3) in ('G30') or
+265        	   substr(RECORD_COND_3,1,3) in ('G30') or
+266        	   substr(RECORD_COND_4,1,3) in ('G30') then AD_rc = 1;
+267        	else AD_rc = 0;
+268
+269        	if substr(RECORD_COND_1,1,3) in ('G31') or
+270        	   substr(RECORD_COND_2,1,3) in ('G31') or
+271        	   substr(RECORD_COND_3,1,3) in ('G31') or
+272        	   substr(RECORD_COND_4,1,3) in ('G31') then NeD_rc = 1;
+273        	else NeD_rc = 0;
+274
+275        	if substr(RECORD_COND_1,1,3) in ('G35') or
+276        	   substr(RECORD_COND_2,1,3) in ('G35') or
+277        	   substr(RECORD_COND_3,1,3) in ('G35') or
+278        	   substr(RECORD_COND_4,1,3) in ('G35') then MS_rc = 1;
+279        	else MS_rc = 0;
+280
+281        * Diabete;
+282        	if substr(RECORD_COND_1,1,3) in ('E10') or
+283        	   substr(RECORD_COND_2,1,3) in ('E10') or
+284        	   substr(RECORD_COND_3,1,3) in ('E10') or
+285        	   substr(RECORD_COND_4,1,3) in ('E10') then diabt1_rc = 1;
+286        	else diabt1_rc = 0;
+287
+288        	if substr(RECORD_COND_1,1,3) in ('E11') or
+289        	   substr(RECORD_COND_2,1,3) in ('E11') or
+290        	   substr(RECORD_COND_3,1,3) in ('E11') or
+291        	   substr(RECORD_COND_4,1,3) in ('E11') then diabt2_rc = 1;
+292        	else diabt2_rc = 0;
+293
+294        * Kidney;
+295        	if substr(RECORD_COND_1,1,3) in ('N18','N19') or
+296        	   substr(RECORD_COND_2,1,3) in ('N18','N19') or
+297        	   substr(RECORD_COND_3,1,3) in ('N18','N19') or
+298        	   substr(RECORD_COND_4,1,3) in ('N18','N19') then kidn_rc = 1;
+299        	else kidn_rc = 0;
+300
+301        	keep BENE_ID ENROLLEE_AGE sex race
+302        		 ZIP_CODE YEAR MONTH
+303        		 allcuz nacc acc cvd ihd chf cbv resp copd pneu uri lri ards
+304        		 canc lungc seps VaD UsD demn PD AD NeD MS diabt1 diabt2 kidn
+305        		 cvd_rc ihd_rc chf_rc cbv_rc resp_rc copd_rc pneu_rc uri_rc lri_rc ards_rc
+306        		 seps_rc VaD_rc UsD_rc demn_rc PD_rc AD_rc NeD_rc MS_rc
+307        		 diabt1_rc diabt2_rc kidn_rc;
+308        run;
+NOTE: DATA PRCS.ENROLLEE65_NDI_0008_CLEAN
+
+
+NOTE: There were 10 observations read from the data set RAW.ENROLLEE65_NDI_0008.
+NOTE: The data set PRCS.ENROLLEE65_NDI_0008_CLEAN has 10 observations and 54 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+309
+310        * Add SES data;
+311        proc sql;
+312        	create table prcs.enrollee65_ndi_0008_clean as
+313        	select *
+314        	from prcs.enrollee65_ndi_0008_clean a
+315        	left join spt.ses_zipcd b
+316        	on a.zip_code=b.zip_code and a.year=b.year;
+317        quit;
+NOTE: PROC SQL 
+
+WARNING: This CREATE TABLE statement recursively references the target table. A consequence of this is a possible data integrity problem.
+WARNING: Variable zip_code already exists on file PRCS.ENROLLEE65_NDI_0008_CLEAN.
+WARNING: Variable year already exists on file PRCS.ENROLLEE65_NDI_0008_CLEAN.
+NOTE: Table PRCS.ENROLLEE65_NDI_0008_CLEAN created, with 10 rows and 55 columns.
+NOTE: PROC SQL statement used.
+318
+319
+320        * Add PM data;
+321        proc sql;
+322        	create table prcs.enrollee65_ndi_0008_clean as
+323        	select *
+324        	from prcs.enrollee65_ndi_0008_clean a
+325        	left join air.pm_zipcd b
+326        	on a.zip_code=b.zip_code and a.year=b.year and a.month=b.month;
+327        quit;
+NOTE: PROC SQL 
+
+WARNING: This CREATE TABLE statement recursively references the target table. A consequence of this is a possible data integrity problem.
+WARNING: Variable zip_code already exists on file PRCS.ENROLLEE65_NDI_0008_CLEAN.
+WARNING: Variable year already exists on file PRCS.ENROLLEE65_NDI_0008_CLEAN.
+WARNING: Variable month already exists on file PRCS.ENROLLEE65_NDI_0008_CLEAN.
+NOTE: Table PRCS.ENROLLEE65_NDI_0008_CLEAN created, with 10 rows and 56 columns.
+NOTE: PROC SQL statement used.
+328
+329
+330        * Add Urbanicity data;
+331        proc sql;
+332        	create table prcs.enrollee65_ndi_0008_clean as
+333        	select *
+334        	from prcs.enrollee65_ndi_0008_clean a
+335        	left join spt.urbanicity_zipcd b
+336        	on a.zip_code=b.zip_code;
+337        quit;
+NOTE: PROC SQL 
+
+WARNING: This CREATE TABLE statement recursively references the target table. A consequence of this is a possible data integrity problem.
+WARNING: Variable zip_code already exists on file PRCS.ENROLLEE65_NDI_0008_CLEAN.
+NOTE: Table PRCS.ENROLLEE65_NDI_0008_CLEAN created, with 10 rows and 57 columns.
+NOTE: PROC SQL statement used.
+338
+339
+340        /* quick look at the result */
+341        proc print data=prcs.enrollee65_ndi_0008_clean; run;
+NOTE: PROC PRINT data=PRCS.ENROLLEE65_NDI_0008_CLEAN
+
+
+NOTE: There were 10 observations read from the data set PRCS.ENROLLEE65_NDI_0008_CLEAN.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

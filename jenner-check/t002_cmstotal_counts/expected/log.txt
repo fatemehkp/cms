@@ -1,0 +1,67 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock input table standing in for the cluster-only library */
+5          libname raw '.';
+NOTE: Library RAW assigned path=..
+6
+7          data raw.enrollee65_ndi_0008;
+8          	length icd_code record_cond_1-record_cond_8 $ 7;
+9          	input bene_id zip_code bene_enrollmt_ref_yr month enrollee_age bene_sex_ident_cd bene_race_cd bene_death_dt : yymmdd10. icd_code $ record_cond_1 $ record_cond_2 $;
+10         	format bene_death_dt yymmdd10.;
+11         	datalines;
+18         ;
+19         run;
+NOTE: DATA RAW.ENROLLEE65_NDI_0008
+
+NOTE: Variable record_cond_3 is uninitialized.
+NOTE: Variable record_cond_4 is uninitialized.
+NOTE: Variable record_cond_5 is uninitialized.
+NOTE: Variable record_cond_6 is uninitialized.
+NOTE: Variable record_cond_7 is uninitialized.
+NOTE: Variable record_cond_8 is uninitialized.
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set RAW.ENROLLEE65_NDI_0008 has 6 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+20
+21         /* ---- from code/data-processors/cmstotal.sas ---- */
+22
+23
+24         /*****************************/
+25         * Total enrollee;
+26         proc sql;
+27         	title 'Total CMS enrollee 2000-2008';
+28         	select count(distinct bene_id) as num_enrollee
+29         	from raw.enrollee65_ndi_0008;
+30         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+31
+32
+33         /*****************************/
+34         * Total zipcode;
+35         proc sql;
+36         	title 'Total zipcodes with CMS enrollee 2000-2008';
+37         	select count(distinct zip_code) as num_zipcode
+38         	from raw.enrollee65_ndi_0008;
+39         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+40
+41         /*****************************/
+42         * Total Unidentified sex;
+43         proc sql;
+44         	title 'Total unidentified sex CMS enrollee 2000-2008';
+45         	select count(distinct zip_code) as num_zipcode
+46         	from raw.enrollee65_ndi_0008
+47         	where bene_sex_ident_cd = 0;
+48         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.

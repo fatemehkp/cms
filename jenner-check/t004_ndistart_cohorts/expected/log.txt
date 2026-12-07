@@ -1,0 +1,205 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock input table standing in for the cluster-only library */
+5          libname cms '.';
+NOTE: Library CMS assigned path=..
+6          libname prcs1 '.';
+NOTE: Library PRCS1 assigned path=..
+7          libname prcs2 '.';
+NOTE: Library PRCS2 assigned path=..
+8
+9          data cms.enrollee65_ndi_0008_clean;
+10         	length sex $1;
+11         	input bene_id year month sex $ pm_1yr no2_1yr o3max8h_warm ses_zip X_bmi_mean;
+12         	datalines;
+21         ;
+22         run;
+NOTE: DATA CMS.ENROLLEE65_NDI_0008_CLEAN
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set CMS.ENROLLEE65_NDI_0008_CLEAN has 8 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+23
+24         /* ---- from code/data-processors/ndistart.sas ---- */
+25         /** Done;*/
+26         /*proc sort data=cms.enrollee65_ndi_0008_clean;*/
+27         /*	by bene_id year month; */
+28         /*run;*/
+29
+30
+31         /* beneficiries at time of enrollment */
+32
+33         * with pm data;
+34         data master0;
+35         	set cms.enrollee65_ndi_0008_clean;
+36         	where sex ne 'U' and pm_1yr ne . and ses_zip ne .;
+37         run;
+NOTE: DATA WORK.MASTER0
+
+
+NOTE: There were 5 observations read from the data set CMS.ENROLLEE65_NDI_0008_CLEAN.
+      WHERE (sex not = 'U') and (pm_1yr not = .) and (ses_zip not = .);
+NOTE: The data set WORK.MASTER0 has 5 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+38
+39         proc sort data=master0 nodupkey out=prcs1.enrollee_pm_start;
+40         	by bene_id;
+41         run;
+NOTE: PROC SORT data=WORK.MASTER0
+
+NOTE: There were 5 observations read from the data set WORK.MASTER0.
+NOTE: 2 observations with duplicate key values were deleted.
+NOTE: The data set PRCS1.ENROLLEE_PM_START has 3 observations and 9 variables.
+NOTE: PROC SORT statement used.
+42
+43
+44         * with no2 data;
+45         data master0;
+46         	set cms.enrollee65_ndi_0008_clean;
+47         	where sex ne 'U' and pm_1yr ne . and no2_1yr ne . and ses_zip ne .;
+48         run;
+NOTE: DATA WORK.MASTER0
+
+
+NOTE: There were 4 observations read from the data set CMS.ENROLLEE65_NDI_0008_CLEAN.
+      WHERE (sex not = 'U') and (pm_1yr not = .) and (no2_1yr not = .) and (ses_zip not = .);
+NOTE: The data set WORK.MASTER0 has 4 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49
+50         proc sort data=master0 nodupkey out=prcs1.enrollee_no2_start;
+51         	by bene_id;
+52         run;
+NOTE: PROC SORT data=WORK.MASTER0
+
+NOTE: There were 4 observations read from the data set WORK.MASTER0.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set PRCS1.ENROLLEE_NO2_START has 3 observations and 9 variables.
+NOTE: PROC SORT statement used.
+53
+54         * with o3 data;
+55         data master0;
+56         	set cms.enrollee65_ndi_0008_clean;
+57         	where sex ne 'U' and pm_1yr ne . and o3max8h_warm ne . and ses_zip ne .;
+58         run;
+NOTE: DATA WORK.MASTER0
+
+
+NOTE: There were 4 observations read from the data set CMS.ENROLLEE65_NDI_0008_CLEAN.
+      WHERE (sex not = 'U') and (pm_1yr not = .) and (o3max8h_warm not = .) and (ses_zip not = .);
+NOTE: The data set WORK.MASTER0 has 4 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+59
+60         proc sort data=master0 nodupkey out=prcs2.enrollee_o3_start;
+61         	by bene_id;
+62         run;
+NOTE: PROC SORT data=WORK.MASTER0
+
+NOTE: There were 4 observations read from the data set WORK.MASTER0.
+NOTE: 2 observations with duplicate key values were deleted.
+NOTE: The data set PRCS2.ENROLLEE_O3_START has 2 observations and 9 variables.
+NOTE: PROC SORT statement used.
+63
+64         * with pm and brfss data;
+65         data master0;
+66         	set cms.enrollee65_ndi_0008_clean;
+67         	where sex ne 'U' and pm_1yr ne . and ses_zip ne . and X_bmi_mean ne .;
+68         run;
+NOTE: DATA WORK.MASTER0
+
+
+NOTE: There were 4 observations read from the data set CMS.ENROLLEE65_NDI_0008_CLEAN.
+      WHERE (sex not = 'U') and (pm_1yr not = .) and (ses_zip not = .) and (X_bmi_mean not = .);
+NOTE: The data set WORK.MASTER0 has 4 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+69
+70         proc sort data=master0 nodupkey out=prcs1.enrollee_pm_brfss_start;
+71         	by bene_id;
+72         run;
+NOTE: PROC SORT data=WORK.MASTER0
+
+NOTE: There were 4 observations read from the data set WORK.MASTER0.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set PRCS1.ENROLLEE_PM_BRFSS_START has 3 observations and 9 variables.
+NOTE: PROC SORT statement used.
+73
+74         * with no2 and brfss data;
+75         data master0;
+76         	set cms.enrollee65_ndi_0008_clean;
+77         	where sex ne 'U' and pm_1yr ne . and no2_1yr ne . and ses_zip ne . and X_bmi_mean ne .;
+78         run;
+NOTE: DATA WORK.MASTER0
+
+
+NOTE: There were 4 observations read from the data set CMS.ENROLLEE65_NDI_0008_CLEAN.
+      WHERE (sex not = 'U') and (pm_1yr not = .) and (no2_1yr not = .) and (ses_zip not = .) and (X_bmi_mean not = .);
+NOTE: The data set WORK.MASTER0 has 4 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+79
+80         proc sort data=master0 nodupkey out=prcs1.enrollee_no2_brfss_start;
+81         	by bene_id;
+82         run;
+NOTE: PROC SORT data=WORK.MASTER0
+
+NOTE: There were 4 observations read from the data set WORK.MASTER0.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set PRCS1.ENROLLEE_NO2_BRFSS_START has 3 observations and 9 variables.
+NOTE: PROC SORT statement used.
+83
+84         * with o3 and brfss data;
+85         data master0;
+86         	set cms.enrollee65_ndi_0008_clean;
+87         	where sex ne 'U' and pm_1yr ne . and o3max8h_warm ne . and ses_zip ne . and X_bmi_mean ne .;
+88         run;
+NOTE: DATA WORK.MASTER0
+
+
+NOTE: There were 3 observations read from the data set CMS.ENROLLEE65_NDI_0008_CLEAN.
+      WHERE (sex not = 'U') and (pm_1yr not = .) and (o3max8h_warm not = .) and (ses_zip not = .) and (X_bmi_mean not = 
+      .);
+NOTE: The data set WORK.MASTER0 has 3 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+89
+90         proc sort data=master0 nodupkey out=prcs2.enrollee_o3_brfss_start;
+91         	by bene_id;
+92         run;
+NOTE: PROC SORT data=WORK.MASTER0
+
+NOTE: There were 3 observations read from the data set WORK.MASTER0.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set PRCS2.ENROLLEE_O3_BRFSS_START has 2 observations and 9 variables.
+NOTE: PROC SORT statement used.
+93
+94         /* quick look at two of the cohorts */
+95         proc print data=prcs1.enrollee_pm_start; run;
+NOTE: PROC PRINT data=PRCS1.ENROLLEE_PM_START
+
+
+NOTE: There were 3 observations read from the data set PRCS1.ENROLLEE_PM_START.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+96         proc print data=prcs2.enrollee_o3_brfss_start; run;
+NOTE: PROC PRINT data=PRCS2.ENROLLEE_O3_BRFSS_START
+
+
+NOTE: There were 2 observations read from the data set PRCS2.ENROLLEE_O3_BRFSS_START.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
